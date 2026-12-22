@@ -57,3 +57,5 @@
 ## 發布
 
 這個專案用 GitHub Pages 發布，流程寫在 `.github/workflows/static.yml`，推到 `main` 分支就會執行。
+
+**第一次上線之前**：這份流程用的 `upload-pages-artifact@v1` 依賴 GitHub 已經停用的舊服務，直接執行應該會失敗。先把四行 `uses:` 的版本號，換成[官方範本](https://github.com/actions/starter-workflows/blob/main/pages/static.yml)裡的版本。
