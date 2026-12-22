@@ -53,8 +53,8 @@
 in vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }`;
 
   const FRAGMENT = `#version 300 es
-precision highp float;
-const float MARGIN = 40.;
+precision highp float; precision highp sampler2D;
+const float MARGIN = 40.;     // 距離場外圍至少留這麼寬
 uniform sampler2D uField;   // 每一點到字緣的距離，字內為負
 uniform sampler2D uSoft;    // 字形的三種模糊，用來算接觸陰影與背光
 uniform vec2 uSize, uEye;   // 畫布大小、觀看位置（CSS 像素）
@@ -85,7 +85,7 @@ float umbra(vec2 p, float z0, vec2 k){
   for (int i = 0; i < 110; i++) {
     if (t > reach || s > .995) break;
     float r = .7 + t / slope * .075, q = field(p + k / slope * t);
-    s = max(s, smoothstep(r, -r, q));
+    s = max(s, 1. - smoothstep(-r, r, q));
     t += max(stride, q - r - 1.);
   }
   return s;
@@ -130,13 +130,13 @@ void main(){
   }
 
   if (cover > 0.) {                          // 字的側面
-    vec2 w = p + dir * hit; float z = uDepth - hit / slant, up = 1. - z / uDepth;
+    vec2 w = p + dir * hit; float up = min(hit / travel, 1.), z = uDepth * (1. - up);   // up：由正面 0 到牆面 1
     vec2 e = vec2(max(2., uEm * .011), 0.);
     vec2 n = vec2(field(w + e.xy) - field(w - e.xy), field(w + e.yx) - field(w - e.yx));
     n /= max(length(n), 1e-4);
     float turn = dot(n, uLight.xy), lit = min(turn * smoothstep(.02, .24, turn) / max(uLight.z, .2), 1.6);
     lit = lit > 0. ? lit * (1. - umbra(w + n * 2.4, z, k)) * uSun : 0.;
-    vec3 wallside = uShade * mix(.88, .58, smoothstep(0., 1., up)) * (1. - .45 * min(lit, 1.)) + uWall * (lit * .75 + up * .10 * uSun);
+    vec3 wallside = uShade * mix(.88, .58, up) * (1. - .45 * min(lit, 1.)) + uWall * (lit * .75 + up * .10 * uSun);
     wallside += uGlow * uLamp * .34 * pow(up, 2.2);
     c = mix(c, wallside, cover);
   }

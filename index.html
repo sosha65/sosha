@@ -24,7 +24,10 @@
   <script>
     // 告訴 CSS 有 JavaScript；萬一光影四秒內沒啟動，就顯示一般文字
     document.documentElement.classList.add('js');
-    setTimeout(() => document.documentElement.classList.add('no-light'), 4000);
+    setTimeout(() => {
+      const state = document.documentElement.classList;
+      if (!state.contains('is-lit')) state.add('no-light');
+    }, 4000);
   </script>
   <script src="js/light.js" defer></script>
   <script src="js/main.js" defer></script>
