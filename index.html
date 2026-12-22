@@ -1,12 +1,248 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant-TW" data-sky="day">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的第一個網頁</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- 分頁標題與搜尋結果上的說明 -->
+  <title>朝夕住宅設計</title>
+  <meta name="description" content="朝夕是一間三個人的住宅設計工作室。動筆之前，我們先在你的空屋裡待一天，看光怎麼走。">
+  <meta name="theme-color" content="#f4f3f0">
+
+  <!-- 貼到 LINE、Facebook 時的預覽 -->
+  <meta property="og:title" content="朝夕住宅設計">
+  <meta property="og:description" content="動筆之前，先在空屋裡待一天。">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h32v32H0z' fill='%23f4f3f0'/%3E%3Cpath d='M12 6h13v13l-7 7H5V13z' fill='%23b7c4ea'/%3E%3Cpath d='M12 6h13v13H12z' fill='%232a2344'/%3E%3C/svg%3E">
+
+  <!-- 字體：標題用思源宋體，內文用思源黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400&family=Noto+Serif+TC:wght@500..700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script>
+    // 告訴 CSS 有 JavaScript；萬一光影四秒內沒啟動，就顯示一般文字
+    document.documentElement.classList.add('js');
+    setTimeout(() => document.documentElement.classList.add('no-light'), 4000);
+  </script>
+  <script src="js/light.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
 <body>
-  <h1>我的第一個網頁</h1>  
+
+<!-- ───────────── 頁首選單 ───────────── -->
+<header class="top">
+  <a class="brand" href="#top">朝夕<span>住宅設計</span></a>
+  <nav aria-label="主選單">
+    <a href="#works">作品</a>
+    <a href="#process">做法</a>
+    <a href="#fees">費用</a>
+    <a class="btn" href="#contact"><span class="long">約一個晴天</span><span class="short">預約</span></a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ───────────── 首屏 ─────────────
+       招牌字直接改 <h1> 裡的文字就好，影子會自己重算。
+       兩、三個中文字會排成對角線；更長的名字或英文會排成一行。 -->
+  <section class="hero" id="top">
+    <canvas class="wall" aria-hidden="true"></canvas>
+    <h1 class="sign">朝夕</h1>
+
+    <p class="inscription">光從早到晚都在移動，<br>所以動筆之前，<br>我們先在空屋裡待一天。</p>
+
+    <div class="dial" hidden>
+      <div class="dial-head">
+        <p class="clock"></p>
+        <p class="hint">拖曳太陽</p>
+        <button class="now" type="button" hidden>回到現在</button>
+      </div>
+      <input class="sun" id="hour" type="range" min="300" max="1200" step="5" aria-label="一天中的時間，會改變招牌的影子">
+      <div class="ticks" aria-hidden="true">
+        <span data-tick="rise">日出</span><span data-tick="noon">正午</span><span data-tick="set">日落</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 一句話介紹 ───────────── -->
+  <section class="about">
+    <p>朝夕是一間三個人的<wbr>住宅設計工作室。<br>我們只設計有人要長住的房子，<wbr>一年接八件，<br>每一件都從看光開始。</p>
+  </section>
+
+  <!-- ───────────── 作品 ─────────────
+       一件作品就是一段 <article>。要新增就複製一段，左右會自動錯開；
+       加上 class="work wide" 會變成滿版的橫幅。
+       <wbr> 是「可以在這裡換行」的記號，用來避免手機上把詞拆開，不加也沒關係。 -->
+  <section class="works" id="works">
+    <div class="works-head">
+      <h2>五個家，<wbr>各自最好的時刻</h2>
+      <p>照光線排列，從清晨看到夜裡。</p>
+    </div>
+
+    <article class="work">
+      <figure class="board"><img src="images/01-kitchen.webp" width="1440" height="1152" alt="清晨的廚房，斜陽照在白色手工磚牆上，檯面的藍碗裡放著橘子"></figure>
+      <div class="label">
+        <p class="when">上午七點</p>
+        <h3>基隆，山坡上的家</h3>
+      </div>
+      <div class="note">
+        <p>廚房朝東，<wbr>早餐不必開燈。</p>
+        <p>32 坪，2025 年</p>
+      </div>
+    </article>
+
+    <article class="work">
+      <figure class="board"><img src="images/02-stairs.webp" width="1080" height="1440" loading="lazy" alt="橡木踏階從白牆伸出，陽光把每一階的影子拉成平行的斜線"></figure>
+      <div class="label">
+        <p class="when">上午十點</p>
+        <h3>新竹，三代同堂</h3>
+      </div>
+      <div class="note">
+        <p>拆掉擋光的隔牆，<wbr>光一路落到一樓。</p>
+        <p>58 坪，2024 年</p>
+      </div>
+    </article>
+
+    <article class="work">
+      <figure class="board"><img src="images/03-old-house.webp" width="1152" height="1440" loading="lazy" alt="老屋角落，鐵窗花的影子落在藍色牆裙與磨石子地上，圓凳上擺著一瓶枝葉"></figure>
+      <div class="label">
+        <p class="when">下午三點</p>
+        <h3>台南，奶奶的老屋</h3>
+      </div>
+      <div class="note">
+        <p>鐵窗花和磨石子地都留著，<wbr>只換了管線。</p>
+        <p>41 坪，2024 年</p>
+      </div>
+    </article>
+
+    <article class="work">
+      <figure class="board"><img src="images/04-window.webp" width="1440" height="960" loading="lazy" style="--focus: 78%" alt="傍晚的窗邊臥榻，紗簾半掩，窗外是層層遠山，榻上有茶和翻開的書"></figure>
+      <div class="label">
+        <p class="when">傍晚五點</p>
+        <h3>台北，兩個人的公寓</h3>
+      </div>
+      <div class="note">
+        <p>臥榻沿著西窗做，<wbr>躺著就看得到山。</p>
+        <p>24 坪，2025 年</p>
+      </div>
+    </article>
+
+    <article class="work wide">
+      <figure class="board"><img src="images/05-table.webp" width="1800" height="900" loading="lazy" style="--focus: 86%" alt="入夜的餐桌，圓形紙燈照亮桌上的茶壺與橘子，窗外是藍色的山影"></figure>
+      <div class="label">
+        <p class="when">晚上八點</p>
+        <h3>宜蘭，田邊的房子</h3>
+      </div>
+      <div class="note">
+        <p>餐桌上方只留一盞燈，<wbr>一家人自然會靠過來。</p>
+        <p>46 坪，2023 年</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- ───────────── 做法 ───────────── -->
+  <section class="process" id="process">
+    <h2>先看光，<wbr>再動筆</h2>
+    <ol class="steps">
+      <li>
+        <p class="span">一天</p>
+        <h3>待在空屋裡</h3>
+        <p>從日出坐到日落，記下每個房間什麼時候亮、什麼時候熱。</p>
+      </li>
+      <li>
+        <p class="span">三週</p>
+        <h3>畫圖與報價</h3>
+        <p>平面、燈光、收納一次談完，每一項都列出單價。</p>
+      </li>
+      <li>
+        <p class="span">四個月</p>
+        <h3>施工</h3>
+        <p>每週五寄一封信給你，附上現場照片和這週花掉的錢。</p>
+      </li>
+      <li>
+        <p class="span">一年後</p>
+        <h3>回來看看</h3>
+        <p>住過四季，再調整一次燈光和收納，不另外收費。</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ───────────── 費用 ───────────── -->
+  <section class="fees" id="fees">
+    <h2>費用<wbr>寫在前面</h2>
+    <div class="fees-body">
+      <table>
+        <thead class="visually-hidden">
+          <tr><th scope="col">服務</th><th scope="col">內容</th><th scope="col">費用</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">看光一天</th><td>到府記錄，附每個房間的光線時刻表</td><td>8,000 元，簽約後折抵</td></tr>
+          <tr><th scope="row">全室設計</th><td>平面、燈光、收納與完整施工圖</td><td>每坪 6,500 元</td></tr>
+          <tr><th scope="row">工程監造</th><td>每週到場兩次，逐項驗收</td><td>工程款的 8%</td></tr>
+        </tbody>
+      </table>
+      <p>三十坪的房子，設計費是 195,000 元。</p>
+    </div>
+  </section>
+
+  <!-- ───────────── 聯絡 ─────────────
+       這是純靜態網頁，送出時會打開訪客的郵件程式並帶入內容。
+       收件信箱改 <form> 上的 data-email；下面的聯絡資訊也要一起改。 -->
+  <section class="contact" id="contact">
+    <div class="contact-intro">
+      <h2>約一個晴天</h2>
+      <p>告訴我們房子在哪裡、窗戶朝哪邊。我們會挑一個天氣好的日子，帶著捲尺和筆記本過去。</p>
+      <dl>
+        <div><dt>電話</dt><dd><a href="tel:+886200000000">02-0000-0000</a></dd></div>
+        <div><dt>信箱</dt><dd><a href="mailto:hello@example.com">hello@example.com</a></dd></div>
+        <div><dt>地址</dt><dd>台北市某某區某某路 1 號 2 樓</dd></div>
+        <div><dt>時間</dt><dd>週一到週五，上午十點到下午六點</dd></div>
+      </dl>
+    </div>
+
+    <form class="form" data-email="hello@example.com" novalidate>
+      <p class="field">
+        <label for="name">怎麼稱呼你</label>
+        <input id="name" name="name" type="text" autocomplete="name" required data-error="請留下稱呼，方便我們回信。">
+      </p>
+      <p class="field">
+        <label for="reach">電話或電子郵件</label>
+        <input id="reach" name="reach" type="text" autocomplete="email" required data-error="請留下電話或信箱，擇一就好。">
+      </p>
+      <p class="field">
+        <label for="place">房子在哪裡</label>
+        <input id="place" name="place" type="text" placeholder="例如：新北市淡水區，28 坪">
+      </p>
+      <fieldset class="field facing">
+        <legend>客廳的窗戶朝哪邊</legend>
+        <div class="choices">
+          <label><input type="radio" id="face-e" name="facing" value="東"><span>東</span></label>
+          <label><input type="radio" id="face-s" name="facing" value="南"><span>南</span></label>
+          <label><input type="radio" id="face-w" name="facing" value="西"><span>西</span></label>
+          <label><input type="radio" id="face-n" name="facing" value="北"><span>北</span></label>
+          <label><input type="radio" id="face-x" name="facing" value="不確定"><span>不確定</span></label>
+        </div>
+      </fieldset>
+      <p class="field">
+        <label for="more">還想說什麼，可以不填</label>
+        <textarea id="more" name="more" rows="3"></textarea>
+      </p>
+      <button class="btn" type="submit">約一個晴天</button>
+      <p class="status" role="status"></p>
+    </form>
+  </section>
+
+</main>
+
+<!-- ───────────── 頁尾 ───────────── -->
+<footer class="foot">
+  <p>© <span id="year">2026</span> 朝夕住宅設計</p>
+  <!-- 正式上線時刪掉下面這一行 -->
+  <p>這是網頁模板，店名、作品與價格都是示範內容。</p>
+  <a href="#top">回到最上面</a>
+</footer>
+
 </body>
 </html>

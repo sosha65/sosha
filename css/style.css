@@ -1,0 +1,419 @@
+/* ==========================================================================
+   1. 可以自由調整的設定
+   牆色 --wall、影色 --shade、太陽方向 --sun-* 會由 js/light.js 依時間改寫，
+   一天之中的配色請到 js/main.js 的 sky 調整；這裡的數值是沒有 JavaScript 時的樣子。
+   ========================================================================== */
+:root {
+  /* 字體 */
+  --ming: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --hei: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+
+  /* 顏色 */
+  --wall: #f4f3f0;
+  --shade: #b7c4ea;
+  --ink: #2a2344;                                          /* 主要文字、按鈕 */
+  --soft: color-mix(in oklab, var(--ink) 78%, var(--wall)); /* 次要文字 */
+  --rule: color-mix(in oklab, var(--ink) 24%, var(--wall)); /* 細線 */
+
+  /* 留白 */
+  --edge: clamp(20px, 5vw, 80px);          /* 左右邊界 */
+  --section: clamp(120px, 16vw, 240px);    /* 段落之間 */
+
+  /* 太陽：--sun 是強度，x、y 是每單位厚度投出的影子長度 */
+  --sun: 1;
+  --sun-x: -1;
+  --sun-y: .85;
+}
+
+:root[data-sky="night"] { --ink: #f3eff9; color-scheme: dark; }
+
+/* ==========================================================================
+   2. 基本
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font: 400 17px/1.95 var(--hei);
+  text-autospace: normal;                  /* 中文與數字之間自動留一點空 */
+  overflow-x: clip;
+}
+
+h1, h2, h3, p, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; border: 0; }
+h2, h3 { font-weight: inherit; }
+main > section:not(.hero) { scroll-margin-top: calc(var(--section) * -.4); }   /* 點選單跳過來時，標題不要離頂端太遠 */
+ol { list-style: none; }
+img { display: block; width: 100%; height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .35em; }
+button, input, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+
+h2 {
+  font: 500 clamp(34px, 4.6vw, 64px)/1.35 var(--ming);
+  letter-spacing: .02em;
+  text-wrap: balance;
+}
+/* 標了 <wbr> 的句子只在那裡換行，不會把詞拆開；沒標的照一般規則換行 */
+:is(h2, p):has(wbr) { word-break: keep-all; overflow-wrap: anywhere; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ==========================================================================
+   3. 會投影的東西：照片、按鈕、選中的選項
+   和招牌字共用同一個太陽。改 --depth（厚度），影子就會跟著變長或變短。
+   ========================================================================== */
+@property --depth { syntax: "<length>"; inherits: true; initial-value: 0px; }
+
+.board img, .btn, .choices span {
+  --x: calc(var(--sun-x) * var(--depth));
+  --y: calc(var(--sun-y) * var(--depth));
+  --c: color-mix(in srgb, var(--shade) calc(var(--sun) * 100%), transparent);
+  /* 八層由近到遠，越遠越柔，疊起來就是一塊厚板子的影子 */
+  box-shadow:
+    calc(.125 * var(--x)) calc(.125 * var(--y)) 0 var(--c),
+    calc(.25 * var(--x)) calc(.25 * var(--y)) 0 var(--c),
+    calc(.375 * var(--x)) calc(.375 * var(--y)) calc(.04 * var(--depth)) var(--c),
+    calc(.5 * var(--x)) calc(.5 * var(--y)) calc(.08 * var(--depth)) var(--c),
+    calc(.625 * var(--x)) calc(.625 * var(--y)) calc(.13 * var(--depth)) var(--c),
+    calc(.75 * var(--x)) calc(.75 * var(--y)) calc(.18 * var(--depth)) var(--c),
+    calc(.875 * var(--x)) calc(.875 * var(--y)) calc(.24 * var(--depth)) var(--c),
+    var(--x) var(--y) calc(.3 * var(--depth)) var(--c);
+}
+.board { --depth: 12px; }
+
+.btn {
+  --depth: 6px;
+  display: inline-block; padding: .62em 1.5em; border: 0;
+  background: var(--ink); color: var(--wall); line-height: 1.5; text-decoration: none; cursor: pointer;
+  transition: --depth .18s;
+}
+/* 滑過時浮高、按下時貼平：改變的只有影子 */
+.btn:hover { --depth: 11px; }
+.btn:active { --depth: 1px; }
+
+/* 入夜後，照片和招牌一樣從背後透光 */
+[data-sky="night"] .board img { box-shadow: 0 0 110px -14px rgb(255 236 210 / .3); }
+
+/* ==========================================================================
+   4. 頁首
+   ========================================================================== */
+.top {
+  position: absolute; z-index: 3; inset: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: clamp(14px, 2.2vw, 28px) var(--edge);
+}
+.top a { text-decoration: none; white-space: nowrap; }
+.brand { font: 600 20px/1.5 var(--ming); letter-spacing: .04em; }
+.top nav { display: flex; align-items: center; gap: clamp(14px, 2.6vw, 40px); }
+.top nav a:not(.btn) { padding: 10px 2px; }
+.top nav a:not(.btn):hover, .foot a:hover, .contact dl a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.top .btn { padding: .42em 1.15em; }
+.top .short { display: none; }
+
+/* ==========================================================================
+   5. 首屏
+   兩三個中文字：和兩段小字排成棋盤，左上題字、右上往左下是招牌、右下時間
+   其他長度或英文：招牌排成一行，題字在左下、時間在右下（見本段最後）
+   ========================================================================== */
+.hero {
+  --n: 2;                                       /* 招牌有幾個字，js/light.js 會自動改寫 */
+  --dx: 1.1; --dy: .6;                          /* 每個字比前一個往左、往下移幾個字寬 */
+  --w: calc(1 + (var(--n) - 1) * var(--dx));    /* 整組招牌有幾個字寬 */
+  --t: calc(1 + (var(--n) - 1) * var(--dy));    /* 整組招牌有幾個字高 */
+  --h: max(100svh, 640px);
+  --em: min(calc(var(--h) * .8 / var(--t)), calc(69vw / var(--w)));   /* 招牌字的大小 */
+  --head: calc(var(--h) * .125);
+  --left: calc(50% - var(--w) / 2 * var(--em));
+  --foot: clamp(26px, 7svh, 72px);
+  position: relative; height: var(--h);
+}
+.wall {
+  position: absolute; inset: 0 0 auto; width: 100%; height: calc(100% + 190px);
+  opacity: 0; transition: opacity .7s; pointer-events: none;
+}
+.is-lit .wall { opacity: 1; }
+
+.sign { position: absolute; inset: 0; font: 700 var(--em)/1 var(--ming); color: transparent; }
+.sign span {
+  position: absolute; width: 1em; height: 1em; text-align: center; white-space: nowrap;
+  left: calc(50% + ((var(--n) - 1) / 2 - var(--i)) * var(--dx) * 1em - .5em);
+  top: calc(var(--head) + var(--i) * var(--dy) * 1em);
+}
+
+.inscription {
+  position: absolute; top: calc(var(--head) + .06 * var(--em)); left: var(--left);
+  writing-mode: vertical-rl; white-space: nowrap;                /* 只在 <br> 換行 */
+  font: 500 clamp(15px, calc(var(--em) * .049), 23px)/2.05 var(--ming); letter-spacing: .1em;
+}
+
+.dial { position: absolute; bottom: var(--foot); left: calc(50% + .05 * var(--em)); width: max(var(--em), 330px); }
+.dial-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 48px; }
+.clock { font: 500 clamp(21px, 1.9vw, 28px)/1.6 var(--ming); white-space: nowrap; }
+.hint, .now { font-size: 15px; white-space: nowrap; }
+.hint { color: var(--soft); }
+.now { padding: 10px 0; border: 0; background: none; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .35em; }
+
+/* 時間軸：一條線加一個太陽 */
+.sun {
+  --s: 26px;
+  display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: grab;
+  -webkit-appearance: none; appearance: none; touch-action: pan-y;
+}
+.sun:active { cursor: grabbing; }
+.sun::-webkit-slider-runnable-track { height: 1.5px; background: var(--ink); }
+.sun::-moz-range-track { height: 1.5px; background: var(--ink); }
+.sun::-webkit-slider-thumb {
+  -webkit-appearance: none; width: var(--s); height: var(--s); margin-top: calc((1.5px - var(--s)) / 2);
+  border: 1.5px solid var(--ink); border-radius: 50%; background: var(--thumb, #fff);
+}
+.sun::-moz-range-thumb {
+  box-sizing: border-box; width: var(--s); height: var(--s);
+  border: 1.5px solid var(--ink); border-radius: 50%; background: var(--thumb, #fff);
+}
+[data-sky="night"] .sun { --thumb: #ffecd2; }
+/* 用鍵盤操作時，太陽外面多一圈 */
+.sun:focus-visible { outline: 0; }
+.sun:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--ink); outline-offset: 4px; }
+.sun:focus-visible::-moz-range-thumb { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.ticks { position: relative; height: 26px; color: var(--soft); font-size: 14px; line-height: 1.6; }
+.ticks span { position: absolute; transform: translateX(-50%); }
+
+/* 招牌排成一行 */
+:is([data-sign="row"], :root:not(.js)) .sign {
+  inset: 90px 0 calc(var(--foot) + 160px); font-size: var(--fit, 20vw);
+  display: flex; align-items: center; justify-content: center; gap: .1em;
+}
+[data-sign="row"] .sign span { position: static; width: auto; }
+:is([data-sign="row"], :root:not(.js)) .inscription {
+  top: auto; bottom: calc(var(--foot) + 4px); left: var(--edge);
+  writing-mode: horizontal-tb; font-size: clamp(16px, 1.45vw, 21px); line-height: 1.9;
+}
+[data-sign="row"] .dial { left: auto; right: var(--edge); width: clamp(330px, 32vw, 460px); }
+
+/* 光影啟動不了時的樣子：改用 CSS 影子。每層位移加倍，六層就能疊出連續的 63 步 */
+:is(.no-light:not(.is-lit), :root:not(.js)) .sign {
+  --sx: calc(clamp(-1.8, var(--sun-x), 1.8) * .0022em); --sy: calc(var(--sun-y) * .0022em);
+  color: #fff;
+  filter:
+    drop-shadow(var(--sx) var(--sy) 0 var(--shade))
+    drop-shadow(calc(2 * var(--sx)) calc(2 * var(--sy)) 0 var(--shade))
+    drop-shadow(calc(4 * var(--sx)) calc(4 * var(--sy)) 0 var(--shade))
+    drop-shadow(calc(8 * var(--sx)) calc(8 * var(--sy)) 0 var(--shade))
+    drop-shadow(calc(16 * var(--sx)) calc(16 * var(--sy)) 0 var(--shade))
+    drop-shadow(calc(32 * var(--sx)) calc(32 * var(--sy)) 1px var(--shade));
+}
+.no-light[data-sky="night"]:not(.is-lit) .sign { color: var(--wall); filter: none; text-shadow: 0 0 .05em #ffecd2, 0 0 .2em rgb(255 236 210 / .6); }
+
+/* ==========================================================================
+   6. 一句話介紹
+   ========================================================================== */
+.about { position: relative; padding: var(--section) var(--edge) 0; }
+.about p {
+  max-width: 22em; margin-left: max(0px, calc(50vw - var(--edge) - 1.05 * min(max(50svh, 320px), 32.86vw)));   /* 和招牌左緣對齊 */
+  font: 500 clamp(24px, 2.7vw, 38px)/1.95 var(--ming);
+}
+
+/* ==========================================================================
+   7. 作品
+   ========================================================================== */
+.works {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(16px, 2vw, 32px); row-gap: clamp(88px, 10vw, 168px);
+  max-width: 1560px; margin-inline: auto; padding: var(--section) var(--edge) 0;
+}
+.works-head {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 40px;
+  margin-bottom: clamp(-72px, -4vw, -24px);
+}
+.works-head p { color: var(--soft); }
+
+.work {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start;
+  column-gap: clamp(24px, 2.2vw, 34px);
+}
+.work:nth-of-type(4n + 1) { grid-column: 1 / 8; }
+.work:nth-of-type(4n + 2) { grid-column: 9 / 13; margin-top: clamp(80px, 13vw, 210px); }
+.work:nth-of-type(4n + 3) { grid-column: 1 / 6; }
+.work:nth-of-type(4n + 4) { grid-column: 7 / 13; margin-top: clamp(80px, 13vw, 210px); }
+.work.wide { grid-column: 1 / -1; margin-top: 0; }
+
+/* 像掛軸的題籤，直排在照片右側 */
+.label { writing-mode: vertical-rl; line-height: 1.75; }
+.when { font: 500 23px/1.6 var(--ming); letter-spacing: .06em; }
+.label h3 { font-size: 17px; letter-spacing: .06em; }
+
+.note {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px;
+  margin-top: clamp(24px, 2.4vw, 36px); font-size: 16px; line-height: 1.8;
+}
+.note p + p { color: var(--soft); }
+
+/* ==========================================================================
+   8. 做法
+   ========================================================================== */
+.process { max-width: 1560px; margin-inline: auto; padding: var(--section) var(--edge) 0; }
+.steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 72px);
+  margin-top: clamp(56px, 7vw, 112px);
+}
+.span {
+  height: 3.5em; margin-bottom: .35em; margin-left: -.12em;
+  writing-mode: vertical-rl; font: 500 clamp(46px, 5.6vw, 84px)/1.2 var(--ming); letter-spacing: .06em;
+}
+.steps h3 { font-size: 19px; line-height: 1.7; margin-bottom: .3em; }
+.steps h3 + p { color: var(--soft); font-size: 16px; }
+
+/* ==========================================================================
+   9. 費用
+   ========================================================================== */
+.fees {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px);
+  max-width: 1560px; margin-inline: auto; padding: var(--section) var(--edge) 0;
+}
+.fees h2 { grid-column: 1 / 5; }
+.fees-body { grid-column: 5 / -1; }
+.fees table { width: 100%; border-collapse: collapse; }
+.fees th, .fees td { padding: 30px 24px 30px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; }
+.fees tbody tr:first-child > * { padding-top: 14px; }
+.fees tbody th { width: 27%; font: 500 23px/1.5 var(--ming); }
+.fees td { color: var(--soft); }
+.fees td:last-child { width: 31%; padding-right: 0; color: var(--ink); text-align: right; }
+.fees-body > p { margin-top: 28px; color: var(--soft); text-align: right; }
+
+/* ==========================================================================
+   10. 聯絡
+   ========================================================================== */
+.contact {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px); align-items: start;
+  max-width: 1560px; margin-inline: auto; padding: var(--section) var(--edge) var(--section);
+}
+.contact-intro { grid-column: 1 / 6; }
+.contact-intro > p { max-width: 24em; margin-top: 28px; }
+.contact dl { margin-top: clamp(40px, 5vw, 80px); }
+.contact dl div { display: flex; gap: 24px; padding: 5px 0; }
+.contact dt { flex: none; color: var(--soft); }
+.contact dl a { text-decoration: none; }
+
+.form { grid-column: 7 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 40px 32px; }
+.form > :nth-child(n + 3) { grid-column: 1 / -1; }
+.field label, .field legend { display: block; margin-bottom: 2px; padding: 0; font-size: 15px; color: var(--soft); }
+.field > input, .field > textarea {
+  display: block; width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0;
+  background: none; font-size: 18px; line-height: 1.7; outline: 0;
+  transition: box-shadow .15s;
+}
+.field > textarea { resize: vertical; }
+.field > input:focus, .field > textarea:focus { box-shadow: 0 1.5px 0 var(--ink); }
+.field ::placeholder { color: var(--soft); opacity: .72; }
+.field .error { display: block; margin-top: 8px; font-size: 15px; line-height: 1.6; }
+.field [aria-invalid="true"]:not(:focus) { border-bottom-style: dashed; }
+
+/* 選中的方位會浮起來 */
+.choices { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+.field .choices label { margin: 0; font-size: 17px; color: var(--ink); cursor: pointer; }
+.choices input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choices span {
+  --depth: 0px;
+  display: grid; place-items: center; min-width: 52px; height: 52px; padding: 0 16px;
+  border: 1.5px solid var(--ink); line-height: 1;
+  transition: --depth .18s;
+}
+.choices label:hover span { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.choices input:checked + span { --depth: 7px; background: var(--ink); color: var(--wall); }
+.choices input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.form .btn { justify-self: start; padding: .8em 2.2em; font-size: 18px; }
+.form .btn:not(:hover, :active) { --depth: 8px; }
+.status { min-height: 3.9em; margin-top: -16px; }
+.status:empty { visibility: hidden; }
+
+/* ==========================================================================
+   11. 頁尾
+   ========================================================================== */
+.foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 40px;
+  max-width: 1560px; margin-inline: auto; padding: 0 var(--edge) 40px;
+  font-size: 15px; color: var(--soft);
+}
+.foot a { color: var(--ink); text-decoration: none; }
+
+/* ==========================================================================
+   12. 平板與手機
+   ========================================================================== */
+
+/* 直向螢幕：兩個字改成上下錯開，題字放在第一個字左邊 */
+@media (max-aspect-ratio: 4/5) {
+  .hero {
+    --dx: .62; --dy: 1.02;
+    --em: min(calc(var(--h) * .586 / var(--t)), calc((100vw - 2 * var(--edge)) / var(--w)));
+    --head: max(78px, calc(var(--h) * .1));
+  }
+  .inscription { font-size: clamp(16px, calc(var(--em) * .078), 24px); line-height: 1.9; letter-spacing: .06em; }
+  .dial { left: var(--left); width: calc(var(--w) * var(--em)); }
+
+  :is([data-sign="row"], :root:not(.js)) .sign { bottom: calc(var(--foot) + 290px); }
+  :is([data-sign="row"], :root:not(.js)) .inscription { bottom: calc(var(--foot) + 160px); font-size: 17px; }
+  [data-sign="row"] .dial { left: var(--edge); width: auto; }
+}
+
+@media (max-width: 860px) {
+  .work:nth-of-type(n) { grid-column: 1 / -1; margin-top: 0; }
+  .work { column-gap: 22px; }
+  .work:nth-of-type(even):not(.wide) { margin-left: 9vw; }
+  .work:nth-of-type(odd):not(.wide) { margin-right: 5vw; }
+
+  .steps { grid-template-columns: 1fr; row-gap: 56px; }
+  .steps li { display: grid; grid-template: auto 1fr / clamp(84px, 24vw, 150px) 1fr; }
+  .steps li > * { grid-column: 2; }
+  .steps .span { grid-area: 1 / 1 / 3; height: auto; margin: -.12em 0 0 -.1em; justify-self: start; }
+
+  .fees h2, .fees-body, .contact-intro, .form { grid-column: 1 / -1; }
+  .fees-body { margin-top: 40px; }
+  .form { margin-top: 72px; }
+}
+
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .top { gap: 10px; }
+  .top nav { gap: 13px; }
+  .brand span { display: none; }
+  .top .btn { padding: .42em .9em; }
+
+  /* 手機上照片裁成直式，焦點位置寫在 <img style="--focus: …"> */
+  .work { column-gap: 20px; }
+  .work img { aspect-ratio: 4 / 5; object-fit: cover; object-position: var(--focus, 50%) 50%; }
+  .board { --depth: 6px; }
+  .label { display: flex; gap: 1.1em; line-height: 1.5; }
+  .when { font-size: 19px; line-height: 1.4; }
+  .label h3 { font-size: 16px; }
+  .note { flex-direction: column; }
+
+  .about p { margin-left: 0; font-size: clamp(20px, 6vw, 30px); }
+  .form { grid-template-columns: 1fr; gap: 32px; }
+
+  /* 費用表：名稱與價格一行，說明在下一行 */
+  .fees tr { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+  .fees th, .fees td, .fees tbody tr:first-child > * { width: auto; padding: 0; border: 0; }
+  .fees tbody th { width: auto; font-size: 21px; }
+  .fees td:nth-child(2) { grid-area: 2 / 1 / 3 / 3; margin-top: 4px; }
+  .fees td:last-child { grid-area: 1 / 2; width: auto; }
+}
+
+@media (max-width: 350px) {
+  .top .long { display: none; }
+  .top .short { display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .wall, .field > input, .field > textarea { transition: none; }
+}
